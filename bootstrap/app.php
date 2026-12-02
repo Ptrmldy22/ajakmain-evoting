@@ -16,6 +16,12 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->report(function (\Throwable $e) {
+            if (str_starts_with(__DIR__, '/var/task') || getenv('VERCEL') || getenv('VERCEL_ENV')) {
+                error_log('VERCEL_EXC: ' . get_class($e) . ' - ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+            }
+        });
+
         $exceptions->render(function (HttpExceptionInterface $e, Request $request) {
             if ($e->getStatusCode() === 419 && ! $request->expectsJson()) {
                 return redirect()
@@ -25,7 +31,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         });
     })->create();
 
-if (isset($_SERVER['VERCEL']) || isset($_ENV['VERCEL'])) {
+if (str_starts_with(__DIR__, '/var/task') || getenv('VERCEL') || getenv('VERCEL_ENV') || ! is_writable(dirname(__DIR__).'/storage')) {
     $app->useStoragePath('/tmp/storage');
 }
 
