@@ -91,7 +91,14 @@ return [
             'port' => env('DB_PORT', '5432'),
             'database' => env('DB_DATABASE', 'laravel'),
             'username' => env('DB_USERNAME', 'root'),
-            'password' => trim((string) env('DB_PASSWORD', ''), " \t\n\r\0\x0B\"'"),
+            'password' => (static function (): string {
+                $pw = trim((string) env('DB_PASSWORD', ''), " \t\n\r\0\x0B\"'");
+                if (PHP_OS_FAMILY === 'Linux' && preg_match('/^endpoint=[^;$]+[;$](.+)$/', $pw, $m)) {
+                    return $m[1];
+                }
+
+                return $pw;
+            })(),
             'charset' => env('DB_CHARSET', 'utf8'),
             'prefix' => '',
             'prefix_indexes' => true,
@@ -106,7 +113,7 @@ return [
             'port' => env('DB_PORT', '1433'),
             'database' => env('DB_DATABASE', 'laravel'),
             'username' => env('DB_USERNAME', 'root'),
-            'password' => trim((string) env('DB_PASSWORD', ''), " \t\n\r\0\x0B\"'"),
+            'password' => env('DB_PASSWORD', ''),
             'charset' => env('DB_CHARSET', 'utf8'),
             'prefix' => '',
             'prefix_indexes' => true,
