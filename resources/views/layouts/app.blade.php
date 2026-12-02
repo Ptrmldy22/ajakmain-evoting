@@ -188,6 +188,28 @@
                     localStorage.setItem('ajakmain_theme', isDark ? 'dark' : 'light');
                 } catch (e) {}
             });
+
+            document.addEventListener('submit', (e) => {
+                if (e.defaultPrevented) return;
+                const form = e.target;
+                if (!(form instanceof HTMLFormElement)) return;
+                if ((form.method || '').toUpperCase() !== 'POST') return;
+
+                const submitBtn = form.querySelector('button[type="submit"]:not([disabled])');
+                if (!submitBtn) return;
+
+                if (submitBtn.dataset.submitting === '1') {
+                    e.preventDefault();
+                    return;
+                }
+                submitBtn.dataset.submitting = '1';
+                submitBtn.classList.add('opacity-75', 'cursor-wait', 'pointer-events-none');
+                submitBtn.setAttribute('aria-busy', 'true');
+
+                const originalText = submitBtn.textContent.trim();
+                const isCompact = submitBtn.offsetWidth < 110;
+                submitBtn.innerHTML = `<svg class="mr-1.5 inline h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path></svg><span>${isCompact ? (originalText || 'Proses...') : 'Memproses...'}</span>`;
+            });
         });
     </script>
     @stack('scripts')

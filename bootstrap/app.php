@@ -4,7 +4,6 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 $app = Application::configure(basePath: dirname(__DIR__))
@@ -29,18 +28,6 @@ $app = Application::configure(basePath: dirname(__DIR__))
                     ->route('home')
                     ->with('error', 'Sesi halaman telah kedaluwarsa dan baru saja diperbarui. Silakan ulangi aksi Anda.');
             }
-        });
-
-        $exceptions->respond(function (Response $response, \Throwable $e, Request $request) {
-            if ($response->getStatusCode() >= 500 && (str_starts_with(__DIR__, '/var/task') || getenv('VERCEL') || getenv('VERCEL_ENV'))) {
-                $safeMsg = preg_replace('/[^\x20-\x7E]/', '', substr($e->getMessage(), 0, 200));
-                $rawPw = (string) env('DB_PASSWORD', '');
-                $cleanPw = (string) config('database.connections.pgsql.password', '');
-                $meta = ' [len=' . strlen($cleanPw) . ',q=' . (str_contains($rawPw, '"') ? '1' : '0') . ']';
-                $response->headers->set('X-App-Error', get_class($e) . ': ' . $safeMsg . $meta . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
-            }
-
-            return $response;
         });
     })->create();
 
