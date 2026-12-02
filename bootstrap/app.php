@@ -33,8 +33,11 @@ $app = Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->respond(function (Response $response, \Throwable $e, Request $request) {
             if ($response->getStatusCode() >= 500 && (str_starts_with(__DIR__, '/var/task') || getenv('VERCEL') || getenv('VERCEL_ENV'))) {
-                $safeMsg = preg_replace('/[^\x20-\x7E]/', '', substr($e->getMessage(), 0, 220));
-                $response->headers->set('X-App-Error', get_class($e) . ': ' . $safeMsg . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
+                $safeMsg = preg_replace('/[^\x20-\x7E]/', '', substr($e->getMessage(), 0, 200));
+                $rawPw = (string) env('DB_PASSWORD', '');
+                $cleanPw = (string) config('database.connections.pgsql.password', '');
+                $meta = ' [len=' . strlen($cleanPw) . ',q=' . (str_contains($rawPw, '"') ? '1' : '0') . ']';
+                $response->headers->set('X-App-Error', get_class($e) . ': ' . $safeMsg . $meta . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
             }
 
             return $response;
